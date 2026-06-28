@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>GainX DEX · Sepolia 테스트 DEX</title>
+<title>SimpleDEX · GIWA Sepolia 테스트 DEX</title>
 
 <!-- ethers.js v6 (브라우저에서 불러옵니다. 인터넷 연결 필요) -->
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
@@ -14,17 +14,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
 <style>
-  /* ===== 색/글꼴 토큰 ===== */
+  /* ===== 색/글꼴 토큰 (GIWA Sepolia = 청자빛 청록 테마) =====
+     L1 이더리움 세폴리아(남색+골드)와 헷갈리지 않도록 전혀 다른 색 계열을 씁니다. */
   :root{
-    --bg:#0e1330;
-    --bg2:#0a0f26;
-    --panel:#171f47;
-    --panel-2:#1f2856;
-    --line:#2c3766;
-    --ink:#eaeefb;
-    --muted:#8d97c4;
-    --accent:#f5b54a;      /* 황금빛 액센트 = 가치 교환 */
-    --accent-2:#7c8cf0;    /* 보조 보라 */
+    --bg:#0a2420;          /* 짙은 청록 배경 (기와 청자색) */
+    --bg2:#06201b;
+    --panel:#103029;
+    --panel-2:#164237;
+    --line:#205448;
+    --ink:#e9f6f0;
+    --muted:#8fb8aa;
+    --accent:#2fd9a3;      /* 민트/옥색 = GIWA 메인 */
+    --accent-2:#56c2e8;    /* 보조 시안 */
     --good:#5fd0a0;
     --bad:#f0738a;
     --radius:16px;
@@ -33,8 +34,8 @@
   body{
     margin:0; padding:0 16px 64px;
     background:
-      radial-gradient(1100px 500px at 80% -10%, rgba(124,140,240,.18), transparent 60%),
-      radial-gradient(900px 500px at 0% 0%, rgba(245,181,74,.10), transparent 55%),
+      radial-gradient(1100px 500px at 80% -10%, rgba(86,194,232,.16), transparent 60%),
+      radial-gradient(900px 500px at 0% 0%, rgba(47,217,163,.12), transparent 55%),
       var(--bg);
     color:var(--ink);
     font-family:"Space Grotesk", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
@@ -50,9 +51,9 @@
   .brand{ display:flex; align-items:center; gap:12px; }
   .logo{
     width:38px; height:38px; border-radius:11px;
-    background:linear-gradient(135deg, var(--accent), #ffd98a);
-    display:grid; place-items:center; color:#3a2a06; font-weight:700; font-size:18px;
-    box-shadow:0 6px 20px rgba(245,181,74,.35);
+    background:linear-gradient(135deg, var(--accent), #7af0c8);
+    display:grid; place-items:center; color:#06231c; font-weight:700; font-size:18px;
+    box-shadow:0 6px 20px rgba(47,217,163,.33);
   }
   .brand h1{ font-size:19px; margin:0; letter-spacing:.2px; }
   .brand small{ color:var(--muted); font-size:12px; }
@@ -65,8 +66,8 @@
   button:disabled{ opacity:.5; cursor:not-allowed; }
 
   .btn-wallet{
-    background:linear-gradient(135deg, var(--accent), #ffce72);
-    color:#3a2a06; padding:11px 16px; font-size:14px;
+    background:linear-gradient(135deg, var(--accent), #5fe8be);
+    color:#06231c; padding:11px 16px; font-size:14px;
   }
   .btn-wallet.connected{ background:var(--panel-2); color:var(--ink); border:1px solid var(--line); }
 
@@ -107,20 +108,20 @@
   .quote b{ color:var(--accent); }
 
   .btn-action{
-    width:100%; background:linear-gradient(135deg, var(--accent-2), #9aa6f6);
-    color:#0a0f26; padding:14px; font-size:15px;
+    width:100%; background:linear-gradient(135deg, var(--accent-2), #88d6f0);
+    color:#062018; padding:14px; font-size:15px;
   }
   .btn-ghost{ width:100%; background:var(--panel-2); border:1px solid var(--line); color:var(--ink); padding:13px; font-size:14px; }
 
   /* 로그 */
-  .log{ background:#070b1d; border:1px solid var(--line); border-radius:12px; padding:12px; font-size:12px; min-height:70px; max-height:200px; overflow:auto; }
+  .log{ background:#041a16; border:1px solid var(--line); border-radius:12px; padding:12px; font-size:12px; min-height:70px; max-height:200px; overflow:auto; }
   .log .line{ font-family:"IBM Plex Mono", monospace; color:var(--muted); padding:3px 0; border-bottom:1px dashed rgba(255,255,255,.05); }
   .log .line a{ color:var(--accent-2); }
   .log .ok{ color:var(--good); }
   .log .err{ color:var(--bad); }
 
   .hint{ color:var(--muted); font-size:12px; margin-top:10px; }
-  .pill{ display:inline-block; background:rgba(245,181,74,.12); color:var(--accent); border:1px solid rgba(245,181,74,.3); padding:2px 9px; border-radius:999px; font-size:11px; }
+  .pill{ display:inline-block; background:rgba(47,217,163,.14); color:var(--accent); border:1px solid rgba(47,217,163,.34); padding:2px 9px; border-radius:999px; font-size:11px; }
 </style>
 </head>
 <body>
@@ -129,8 +130,8 @@
   <div class="brand">
     <div class="logo">◈</div>
     <div>
-      <h1>GainX DEX</h1>
-      <small>Sepolia 테스트넷 · ETH ⇄ GXT 자동 시장조성</small>
+      <h1>SimpleDEX</h1>
+      <small>GIWA Sepolia(L2) · ETH ⇄ USDC 자동 시장조성</small>
     </div>
   </div>
   <button id="connectBtn" class="btn-wallet">지갑 연결</button>
@@ -142,18 +143,18 @@
     <h2>유동성 풀 현황 <span id="netLabel">네트워크 미연결</span></h2>
     <div class="stats">
       <div class="stat"><div class="k">ETH 보유량</div><div class="v num" id="poolEth">—</div></div>
-      <div class="stat"><div class="k">GXT 보유량</div><div class="v num" id="poolTok">—</div></div>
+      <div class="stat"><div class="k">USDC 보유량</div><div class="v num" id="poolTok">—</div></div>
       <div class="stat"><div class="k">대략 가격</div><div class="v num" id="poolPrice">—</div></div>
     </div>
-    <div class="hint">내 잔액 — ETH <b class="num" id="myEth">—</b> · GXT <b class="num" id="myTok">—</b> · LP <b class="num" id="myLp">—</b></div>
+    <div class="hint">내 잔액 — ETH <b class="num" id="myEth">—</b> · USDC <b class="num" id="myTok">—</b> · LP <b class="num" id="myLp">—</b></div>
   </section>
 
   <!-- 스왑 -->
   <section class="card">
     <h2>스왑 <span>0.3% 수수료</span></h2>
     <div class="tabs">
-      <button id="tabBuy" class="active" onclick="setSwapDir('buy')">ETH → GXT</button>
-      <button id="tabSell" onclick="setSwapDir('sell')">GXT → ETH</button>
+      <button id="tabBuy" class="active" onclick="setSwapDir('buy')">ETH → USDC</button>
+      <button id="tabSell" onclick="setSwapDir('sell')">USDC → ETH</button>
     </div>
 
     <div class="field">
@@ -178,7 +179,7 @@
       <input id="lpEth" class="num" type="number" placeholder="0.0" oninput="updateLpQuote()" />
     </div>
     <div class="field">
-      <div class="row"><label>공급할 GXT <span class="pill" id="lpAutoTag" style="display:none">자동 계산</span></label><span class="tag">GXT</span></div>
+      <div class="row"><label>공급할 USDC <span class="pill" id="lpAutoTag" style="display:none">자동 계산</span></label><span class="tag">USDC</span></div>
       <input id="lpTok" class="num" type="number" placeholder="0.0" />
     </div>
     <button id="addLpBtn" class="btn-action" onclick="addLiquidity()" disabled style="margin-bottom:12px">유동성 공급</button>
@@ -202,16 +203,16 @@
 /* =====================================================================
    ① 설정: 배포 후 본인의 컨트랙트 주소로 바꾸세요!
    ===================================================================== */
-const DEX_ADDRESS   = "0x013758485DB128976c456563b05261c39743f3A4";   
-const TOKEN_ADDRESS = "0x1b925078DFE7B578C505d53e4D57f5F84164aE94";   
+const DEX_ADDRESS   = "0x013758485DB128976c456563b05261c39743f3A4";   // 02_SimpleDEX 배포 주소
+const TOKEN_ADDRESS = "0x1b925078DFE7B578C505d53e4D57f5F84164aE94";   // 01_TestToken 배포 주소
 
-// Sepolia 체인 정보
-const SEPOLIA = {
-  chainId: "0xaa36a7", // 11155111
-  chainName: "Sepolia test network",
+// GIWA 세폴리아(L2) 체인 정보  ← 이더리움 세폴리아에서 이 부분만 바뀝니다.
+const NETWORK = {
+  chainId: "0x164ce", // 91342 (= GIWA Sepolia)
+  chainName: "GIWA Sepolia",
   nativeCurrency: { name: "Sepolia Ether", symbol: "ETH", decimals: 18 },
-  rpcUrls: ["https://rpc.sepolia.org"],
-  blockExplorerUrls: ["https://sepolia.etherscan.io"]
+  rpcUrls: ["https://sepolia-rpc.giwa.io"],
+  blockExplorerUrls: ["https://sepolia-explorer.giwa.io"]
 };
 
 // 사람이 읽기 쉬운 ABI (ethers v6가 지원합니다)
@@ -238,7 +239,7 @@ const TOKEN_ABI = [
    ===================================================================== */
 let provider, signer, account, dex, token;
 let eth = null;            // 실제로 사용할 지갑(주입된 provider)
-let swapDir = "buy";       // "buy" = ETH→GXT, "sell" = GXT→ETH
+let swapDir = "buy";       // "buy" = ETH→USDC, "sell" = USDC→ETH
 
 // EIP-6963: 설치된 여러 지갑을 표준 방식으로 수집합니다.
 const discoveredWallets = [];
@@ -284,7 +285,7 @@ function log(msg, cls = "") {
 async function connect() {
   // file://로 열면 일부 환경에서 지갑이 주입되지 않습니다.
   if (location.protocol === "file:") {
-    log("⚠ 파일을 직접 연 상태(file://)입니다. 연결이 안 되면 로컬 서버로 여세요. (가이드 6-3 참고)", "err");
+    log("⚠ 파일을 직접 연 상태(file://)입니다. 연결이 안 되면 로컬 서버로 여세요.", "err");
   }
 
   // 지갑 광고를 한 번 더 요청해 목록을 최신화
@@ -304,7 +305,7 @@ async function connect() {
   try {
     log("MetaMask 팝업을 확인하세요(숨어 있으면 확장 아이콘 클릭)…");
     await eth.request({ method: "eth_requestAccounts" });
-    await ensureSepolia();
+    await ensureNetwork();
 
     provider = new ethers.BrowserProvider(eth);
     signer = await provider.getSigner();
@@ -315,7 +316,7 @@ async function connect() {
 
     $("connectBtn").textContent = account.slice(0, 6) + "…" + account.slice(-4);
     $("connectBtn").classList.add("connected");
-    $("netLabel").textContent = "Sepolia 연결됨";
+    $("netLabel").textContent = "GIWA Sepolia 연결됨";
 
     ["swapBtn", "addLpBtn", "rmLpBtn"].forEach(id => $(id).disabled = false);
     $("swapBtn").textContent = "스왑 실행";
@@ -336,15 +337,16 @@ async function connect() {
   }
 }
 
-async function ensureSepolia() {
+async function ensureNetwork() {
   try {
     await eth.request({
       method: "wallet_switchEthereumChain",
-      params: [{ chainId: SEPOLIA.chainId }]
+      params: [{ chainId: NETWORK.chainId }]
     });
   } catch (err) {
+    // 4902 = 지갑에 해당 네트워크가 아직 없음 → 자동으로 추가
     if (err.code === 4902) {
-      await eth.request({ method: "wallet_addEthereumChain", params: [SEPOLIA] });
+      await eth.request({ method: "wallet_addEthereumChain", params: [NETWORK] });
     } else {
       throw err;
     }
@@ -368,7 +370,7 @@ async function refresh() {
     $("poolTok").textContent = fmt(reserve, 2);
     if (poolEthBal > 0n) {
       const price = Number(ethers.formatEther(reserve)) / Number(ethers.formatEther(poolEthBal));
-      $("poolPrice").textContent = "1 ETH ≈ " + price.toFixed(2) + " GXT";
+      $("poolPrice").textContent = "1 ETH ≈ " + price.toFixed(2) + " USDC";
     } else {
       $("poolPrice").textContent = "풀 비어있음";
     }
@@ -377,7 +379,7 @@ async function refresh() {
     $("myTok").textContent = fmt(tokBal, 2);
     $("myLp").textContent  = fmt(lpBal, 2);
     $("rmBal").textContent = "보유 LP: " + fmt(lpBal, 4);
-    $("payBal").textContent = "잔액: " + (swapDir === "buy" ? fmt(ethBal) + " ETH" : fmt(tokBal, 2) + " GXT");
+    $("payBal").textContent = "잔액: " + (swapDir === "buy" ? fmt(ethBal) + " ETH" : fmt(tokBal, 2) + " USDC");
   } catch (e) {
     log("상태 조회 실패. 컨트랙트 주소를 확인하세요. " + (e.message || e), "err");
   }
@@ -390,8 +392,8 @@ function setSwapDir(dir) {
   swapDir = dir;
   $("tabBuy").classList.toggle("active", dir === "buy");
   $("tabSell").classList.toggle("active", dir === "sell");
-  $("payLabel").textContent = dir === "buy" ? "지불 (ETH)" : "지불 (GXT)";
-  $("payTag").textContent = dir === "buy" ? "ETH" : "GXT";
+  $("payLabel").textContent = dir === "buy" ? "지불 (ETH)" : "지불 (USDC)";
+  $("payTag").textContent = dir === "buy" ? "ETH" : "USDC";
   $("swapIn").value = "";
   $("swapQuote").innerHTML = "예상 수령량: <b>—</b>";
   if (account) refresh();
@@ -404,7 +406,7 @@ async function updateQuote() {
     const amt = ethers.parseEther(v);
     if (swapDir === "buy") {
       const out = await dex.getTokenAmount(amt);
-      $("swapQuote").innerHTML = `예상 수령량: <b>${fmt(out, 4)} GXT</b> (슬리피지 1% 허용)`;
+      $("swapQuote").innerHTML = `예상 수령량: <b>${fmt(out, 4)} USDC</b> (슬리피지 1% 허용)`;
     } else {
       const out = await dex.getEthAmount(amt);
       $("swapQuote").innerHTML = `예상 수령량: <b>${fmt(out, 6)} ETH</b> (슬리피지 1% 허용)`;
@@ -422,14 +424,14 @@ async function doSwap() {
     if (swapDir === "buy") {
       const out = await dex.getTokenAmount(amt);
       const minOut = (out * 99n) / 100n; // 슬리피지 1%
-      log("ETH → GXT 스왑 전송 중…");
+      log("ETH → USDC 스왑 전송 중…");
       const tx = await dex.ethToTokenSwap(minOut, { value: amt });
       await waitTx(tx);
     } else {
       await ensureAllowance(amt);
       const out = await dex.getEthAmount(amt);
       const minOut = (out * 99n) / 100n;
-      log("GXT → ETH 스왑 전송 중…");
+      log("USDC → ETH 스왑 전송 중…");
       const tx = await dex.tokenToEthSwap(amt, minOut);
       await waitTx(tx);
     }
@@ -465,7 +467,7 @@ async function updateLpQuote() {
 
 async function addLiquidity() {
   const e = $("lpEth").value, t = $("lpTok").value;
-  if (!e || !t || Number(e) <= 0 || Number(t) <= 0) { log("ETH와 GXT 수량을 모두 입력하세요.", "err"); return; }
+  if (!e || !t || Number(e) <= 0 || Number(t) <= 0) { log("ETH와 USDC 수량을 모두 입력하세요.", "err"); return; }
   const ethAmt = ethers.parseEther(e);
   const tokAmt = ethers.parseEther(t);
   try {
@@ -506,7 +508,7 @@ async function ensureAllowance(amount) {
 }
 
 async function waitTx(tx, okMsg = "트랜잭션 성공") {
-  const url = SEPOLIA.blockExplorerUrls[0] + "/tx/" + tx.hash;
+  const url = NETWORK.blockExplorerUrls[0] + "/tx/" + tx.hash;
   log(`전송됨: <a href="${url}" target="_blank">${tx.hash.slice(0, 14)}…</a>`);
   const r = await tx.wait();
   log(okMsg + ` (블록 ${r.blockNumber})`, "ok");
